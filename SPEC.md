@@ -273,7 +273,7 @@ Cerca de 30 minutos de preparo, uma vez só. As decisões ainda em aberto não t
 
 - [x] Contas no Supabase e na Vercel (usuário `pedrosil04`, plano Hobby)
 - [x] Repositório privado no GitHub: https://github.com/pedrosil04/desafios-casal (branch `main`)
-- [ ] Conta no GitHub ligada à Vercel; projeto na Vercel criado pelo painel a partir desse repositório, com as variáveis `VITE_*` cadastradas lá
+- [x] Projeto `desafios-casal` na Vercel ligado a esse repositório (`vercel git connect`), com as variáveis `VITE_*` cadastradas; push na `main` gera deploy automático
 - [x] Projeto no Supabase `desafios-casal` criado: ref `queodpuwcqgvwcwwdfxd`, região sa-east-1 (São Paulo)
 - [ ] Senha do banco: redefinir nas configurações do banco no painel do Supabase e guardar num gerenciador de senhas; só é necessária para `supabase link`
 - [ ] No PC: Node.js LTS, Git e Claude Code instalados
@@ -288,7 +288,7 @@ Oito etapas, uma por sessão do Claude Code, cada uma só termina quando o crit�
 
 Como usar: exporte este doc em Markdown, salve como `SPEC.md` na raiz do repositório e crie um `CLAUDE.md` com a linha “Leia SPEC.md. Implemente só a etapa pedida e pare no critério de pronto.” Peça uma etapa por vez: “Implemente a etapa 3 do SPEC.md”.
 
-1. Base do projeto: Vite + React + TypeScript + Tailwind, Supabase CLI (sem banco local), repositório no GitHub ligado à Vercel.
+1. ✅ **Concluída (17/12/2026).** Base do projeto: Vite + React + TypeScript + Tailwind, Supabase CLI (sem banco local), repositório no GitHub ligado à Vercel.
    - Pronto quando: a página vazia roda local e abre num link de preview da Vercel.
 2. Banco: `supabase link` com o projeto `desafios-casal` na nuvem e `supabase db push` das migrations com o schema, RLS, funções e a view; seed com dois usuários de teste. Não há banco local: os testes SQL rodam no projeto da nuvem, cada um dentro de uma transação com `rollback`, para não deixar dados de teste no banco real.
    - Pronto quando: testes SQL provam que um usuário não lê outro casal, não aprova a própria atividade e não contesta depois de 24 h.
