@@ -292,11 +292,15 @@ Como usar: exporte este doc em Markdown, salve como `SPEC.md` na raiz do reposit
    - Pronto quando: a página vazia roda local e abre num link de preview da Vercel.
 2. ✅ **Concluída (17/12/2026).** Banco: migration `supabase/migrations/20261217171208_core_schema.sql` aplicada no projeto `desafios-casal` pelo conector do Supabase (registrada no histórico de migrations do projeto, então `supabase db push` não a reaplica). Sem seed persistente: o banco real fica vazio até vocês se cadastrarem.
    - Pronto quando: testes SQL provam que um usuário não lê outro casal, não aprova a própria atividade e não contesta depois de 24 h.
-   - Resultado: 29 testes em `supabase/tests/etapa2_rls_tests.sql`, todos passando, rodados como um script só que termina com erro proposital (`TODOS_OS_TESTES_PASSARAM`) para desfazer tudo. Rodar de quarta a domingo.
+   - Resultado: 29 testes em `supabase/tests/etapa2_rls_tests.sql`, todos passando, rodados como um script só que termina com erro proposital (`TODOS_OS_TESTES_PASSARAM`) para desfazer tudo. Rodar de quarta a domingo: o script cria uma academia “hoje” e mais academias na segunda e na terça da semana atual, usadas como dias já passados. Rodando numa segunda, a terça ainda seria futuro; rodando numa terça, a academia de “hoje” bate com a da terça e esbarra no índice de 1 academia por dia. Nos dois casos falta um treino e o teste 10 (placar 93,75%) falha.
    - Além do SQL desta spec, o banco também: cria o perfil automaticamente no cadastro; força dono, casal, horário e status `pending` em toda atividade criada pelo app (não dá para forjar data); exige estudo de no mínimo 25 min; bloqueia meta nova no meio da temporada; tem as funções `create_couple()`, `join_couple(code)`, `review_activity(id, status)` e `use_joker(category)`; o bucket `proofs` aceita só WebP ou JPEG de até 1 MB.
    - Avisos do Supabase: 6 alertas "função SECURITY DEFINER executável por usuário logado". São intencionais: são as funções que o app chama e cada uma valida as regras por dentro.
-3. Login e casal: link por e-mail, criar casal, entrar por código.
+3. ✅ **Concluída (17/12/2026).** Login e casal: link por e-mail, criar casal, entrar por código.
    - Pronto quando: dois e-mails formam um casal e um terceiro é recusado.
+   - Resultado: testado de ponta a ponta no Chrome contra o projeto da nuvem. `pedrohvt6@gmail.com` criou o casal `662C34`, `pedrohvt6+teste@gmail.com` entrou com o código digitado em minúsculas e a tela Hoje mostrou os dois nomes; `pedrohvt6+teste2@gmail.com` foi recusado com “Esse casal já tem duas pessoas.” (HTTP 400 em `join_couple`).
+   - Fluxo de auth: `flowType: 'implicit'`, porque o link aberto no navegador interno do Gmail não tem o verificador do PKCE. Site URL e os três Redirect URLs foram configurados no painel do Supabase; o `supabase/config.jsonc` guarda os mesmos valores, mas o `config push` não rodou (o CLI exige `supabase login` num terminal com TTY).
+   - O SMTP gratuito do Supabase limita os e-mails de login a poucos por hora e devolve HTTP 429; a tela traduz isso em “Muitos e-mails em pouco tempo”.
+   - Sobrou no banco o usuário de teste `pedrohvt6+teste2@gmail.com`, sem casal. Apagar no painel de Authentication quando quiser.
 4. Metas: tela Ajustes, gravando por temporada.
    - Pronto quando: metas salvas aparecem na view com placar 0%.
 5. Check-in de academia: câmera com `getUserMedia`, compressão WebP, upload, registro.
