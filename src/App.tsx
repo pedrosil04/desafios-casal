@@ -5,11 +5,12 @@ import { CoupleSetup } from './screens/CoupleSetup'
 import { Invite } from './screens/Invite'
 import { Home } from './screens/Home'
 import { Settings } from './screens/Settings'
+import { GymCheckin } from './screens/GymCheckin'
 import { SignOutButton } from './screens/SignOutButton'
 import { Notice, Screen } from './ui/Screen'
 
-/** Only two screens so far; the bottom bar of the spec arrives with step 8. */
-type Tab = 'home' | 'settings'
+/** Only a few screens so far; the bottom bar of the spec arrives with step 8. */
+type Tab = 'home' | 'settings' | 'gym'
 
 export default function App() {
   const { loading, session, profile, couple, partner } = useAuth()
@@ -32,5 +33,8 @@ export default function App() {
   if (!partner) return <Invite />
 
   if (tab === 'settings') return <Settings onBack={() => setTab('home')} />
-  return <Home onSettings={() => setTab('settings')} />
+  if (tab === 'gym') {
+    return <GymCheckin onDone={() => setTab('home')} onCancel={() => setTab('home')} />
+  }
+  return <Home onSettings={() => setTab('settings')} onGymCheckin={() => setTab('gym')} />
 }

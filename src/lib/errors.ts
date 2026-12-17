@@ -5,6 +5,9 @@ const MESSAGES: Record<string, string> = {
   'codigo invalido': 'Código inválido. Confira as 6 letras do convite.',
   'casal completo': 'Esse casal já tem duas pessoas.',
   'entre num casal primeiro': 'Entre num casal antes de registrar atividades.',
+  one_gym_per_day: 'Você já fez o check-in da academia hoje.',
+  'maximum allowed size': 'A foto ficou grande demais. Tire outra.',
+  'mime type': 'Formato de foto não aceito. Tire outra.',
 }
 
 /**
