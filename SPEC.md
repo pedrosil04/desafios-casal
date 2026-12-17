@@ -275,8 +275,8 @@ Cerca de 30 minutos de preparo, uma vez só. As decisões ainda em aberto não t
 - [x] Repositório privado no GitHub: https://github.com/pedrosil04/desafios-casal (branch `main`)
 - [x] Projeto `desafios-casal` na Vercel ligado a esse repositório (`vercel git connect`), com as variáveis `VITE_*` cadastradas; push na `main` gera deploy automático
 - [x] Projeto no Supabase `desafios-casal` criado: ref `queodpuwcqgvwcwwdfxd`, região sa-east-1 (São Paulo)
-- [ ] Senha do banco: redefinir nas configurações do banco no painel do Supabase e guardar num gerenciador de senhas; só é necessária para `supabase link`
-- [ ] No PC: Node.js LTS, Git e Claude Code instalados
+- [ ] Senha do banco: não é necessária por enquanto (migrations aplicadas pelo conector do Supabase). Só redefinir no painel se algum dia for usar `supabase link`
+- [x] No PC: Node.js LTS, Git e Claude Code instalados
 - [x] ~~Docker Desktop para o Supabase local~~: decidido não instalar. Sem Supabase local; o desenvolvimento usa direto o projeto `desafios-casal` na nuvem
 - [x] Este doc exportado em Markdown como `SPEC.md` numa pasta nova, mais o `CLAUDE.md`
 
@@ -290,8 +290,11 @@ Como usar: exporte este doc em Markdown, salve como `SPEC.md` na raiz do reposit
 
 1. ✅ **Concluída (17/12/2026).** Base do projeto: Vite + React + TypeScript + Tailwind, Supabase CLI (sem banco local), repositório no GitHub ligado à Vercel.
    - Pronto quando: a página vazia roda local e abre num link de preview da Vercel.
-2. Banco: `supabase link` com o projeto `desafios-casal` na nuvem e `supabase db push` das migrations com o schema, RLS, funções e a view; seed com dois usuários de teste. Não há banco local: os testes SQL rodam no projeto da nuvem, cada um dentro de uma transação com `rollback`, para não deixar dados de teste no banco real.
+2. ✅ **Concluída (17/12/2026).** Banco: migration `supabase/migrations/20261217171208_core_schema.sql` aplicada no projeto `desafios-casal` pelo conector do Supabase (registrada no histórico de migrations do projeto, então `supabase db push` não a reaplica). Sem seed persistente: o banco real fica vazio até vocês se cadastrarem.
    - Pronto quando: testes SQL provam que um usuário não lê outro casal, não aprova a própria atividade e não contesta depois de 24 h.
+   - Resultado: 29 testes em `supabase/tests/etapa2_rls_tests.sql`, todos passando, rodados como um script só que termina com erro proposital (`TODOS_OS_TESTES_PASSARAM`) para desfazer tudo. Rodar de quarta a domingo.
+   - Além do SQL desta spec, o banco também: cria o perfil automaticamente no cadastro; força dono, casal, horário e status `pending` em toda atividade criada pelo app (não dá para forjar data); exige estudo de no mínimo 25 min; bloqueia meta nova no meio da temporada; tem as funções `create_couple()`, `join_couple(code)`, `review_activity(id, status)` e `use_joker(category)`; o bucket `proofs` aceita só WebP ou JPEG de até 1 MB.
+   - Avisos do Supabase: 6 alertas "função SECURITY DEFINER executável por usuário logado". São intencionais: são as funções que o app chama e cada uma valida as regras por dentro.
 3. Login e casal: link por e-mail, criar casal, entrar por código.
    - Pronto quando: dois e-mails formam um casal e um terceiro é recusado.
 4. Metas: tela Ajustes, gravando por temporada.
