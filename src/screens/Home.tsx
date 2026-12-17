@@ -1,9 +1,9 @@
 import { useAuth } from '../auth/AuthContext'
-import { Notice, Screen } from '../ui/Screen'
+import { Button, Notice, Screen } from '../ui/Screen'
 import { SignOutButton } from './SignOutButton'
 
 /** Placeholder for the "Hoje" screen; the real one arrives in later steps. */
-export function Home() {
+export function Home({ onSettings }: { onSettings: () => void }) {
   const { profile, partner } = useAuth()
 
   return (
@@ -11,7 +11,10 @@ export function Home() {
       <Notice kind="ok">
         {profile?.display_name} e {partner?.display_name} estão no mesmo casal.
       </Notice>
-      <SignOutButton />
+      <div className="space-y-3">
+        <Button onClick={onSettings}>Ajustes</Button>
+        <SignOutButton />
+      </div>
     </Screen>
   )
 }

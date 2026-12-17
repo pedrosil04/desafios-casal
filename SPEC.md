@@ -301,8 +301,12 @@ Como usar: exporte este doc em Markdown, salve como `SPEC.md` na raiz do reposit
    - Fluxo de auth: `flowType: 'implicit'`, porque o link aberto no navegador interno do Gmail não tem o verificador do PKCE. Site URL e os três Redirect URLs foram configurados no painel do Supabase; o `supabase/config.jsonc` guarda os mesmos valores, mas o `config push` não rodou (o CLI exige `supabase login` num terminal com TTY).
    - O SMTP gratuito do Supabase limita os e-mails de login a poucos por hora e devolve HTTP 429; a tela traduz isso em “Muitos e-mails em pouco tempo”.
    - Sobrou no banco o usuário de teste `pedrohvt6+teste2@gmail.com`, sem casal. Apagar no painel de Authentication quando quiser.
-4. Metas: tela Ajustes, gravando por temporada.
+4. ✅ **Concluída (17/12/2026).** Metas: tela Ajustes, gravando por temporada.
    - Pronto quando: metas salvas aparecem na view com placar 0%.
+   - Resultado: na tela Ajustes, com as metas do exemplo do SPEC (4 treinos e 480 min), a temporada de 14/12/2026 foi gravada e a `weekly_scores` passou a devolver as 4 semanas (14/12, 21/12, 28/12 e 04/01) com placar 0,00%. A tela mostra “Placar desta semana: 0%”.
+   - A segunda-feira da semana vem da função `current_week_start()` do banco, não do relógio do celular, para o fuso ser sempre o de Brasília. O resto da aritmética de datas roda em UTC, onde nenhum dia tem 23 ou 25 horas.
+   - Com uma temporada em curso, a tela passa a editar a próxima (11/01/2027) e mostra as metas em vigor só para leitura; os campos já vêm preenchidos com elas, que é a cópia das metas na virada da temporada. Quem decide o que pode ser editado é o banco: a policy de update exige `season_start > current_week_start()` e o trigger `goals_check_season` recusa meta nova a menos de 28 dias de outra.
+   - A tela Ajustes também grava o nome (única coluna de `profiles` com grant de update) e tem o Sair. Enquanto não existe a barra de navegação da etapa 8, a tela Hoje tem um botão Ajustes.
 5. Check-in de academia: câmera com `getUserMedia`, compressão WebP, upload, registro.
    - Pronto quando: no Chrome do Android o check-in leva menos de 10 s e o segundo do dia é recusado.
 6. Timer de estudo: guarda o horário de início e calcula o tempo pela diferença de relógio, porque o navegador congela timers com a tela apagada; foto ao concluir.
