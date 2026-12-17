@@ -13,6 +13,8 @@ PWA (React + Supabase) para dois usuários, com placar misto (meta do casal + du
 | Prova | Foto tirada no app | Câmera própria, sem acesso à galeria |
 | Regras | Decididas pelo casal | Metas e apostas editáveis nas configurações, nada fixo no código |
 | Aposta | Em aberto | v1 guarda a aposta como texto livre; nenhum pagamento integrado |
+| Banco em desenvolvimento | Só o projeto `desafios-casal` na nuvem, sem Docker | Migrations via `supabase link` + `supabase db push`; testes SQL em transação com `rollback` |
+| Deploy | Vercel ligada ao repositório do GitHub | Cada push na `main` gera deploy automático; variáveis `VITE_*` ficam no painel da Vercel |
 
 ### Em aberto
 
@@ -263,18 +265,19 @@ from per_cat
 group by 1, 2;
 ```
 
-O resultado do casal (vencedor, empate, penalidade) é uma função TypeScript pura no front, alimentada por essa view, com testes unitários cobrindo as 4 linhas da tabela de fechamento. Na virada da temporada o app copia as metas para o novo `season_start`, se ninguém as alterar. Os detalhes do SQL (fuso, `generate_series` com datas) devem ser validados pelo Claude Code numa base local antes de subir.
+O resultado do casal (vencedor, empate, penalidade) é uma função TypeScript pura no front, alimentada por essa view, com testes unitários cobrindo as 4 linhas da tabela de fechamento. Na virada da temporada o app copia as metas para o novo `season_start`, se ninguém as alterar. Os detalhes do SQL (fuso, `generate_series` com datas) devem ser validados pelo Claude Code antes de subir. Como não há banco local (sem Docker), a validação roda no projeto da nuvem dentro de transações com `rollback`.
 
 ## Antes de começar
 
 Cerca de 30 minutos de preparo, uma vez só. As decisões ainda em aberto não travam o início: aposta e metas são editáveis no app, o nome só entra na etapa 8 e a foto no estudo precisa estar decidida até a etapa 6.
 
 - [x] Contas no Supabase e na Vercel (usuário `pedrosil04`, plano Hobby)
-- [ ] Conta no GitHub ligada à Vercel
+- [x] Repositório privado no GitHub: https://github.com/pedrosil04/desafios-casal (branch `main`)
+- [ ] Conta no GitHub ligada à Vercel; projeto na Vercel criado pelo painel a partir desse repositório, com as variáveis `VITE_*` cadastradas lá
 - [x] Projeto no Supabase `desafios-casal` criado: ref `queodpuwcqgvwcwwdfxd`, região sa-east-1 (São Paulo)
 - [ ] Senha do banco: redefinir nas configurações do banco no painel do Supabase e guardar num gerenciador de senhas; só é necessária para `supabase link`
 - [ ] No PC: Node.js LTS, Git e Claude Code instalados
-- [ ] Docker Desktop para o Supabase local da etapa 2; se o PC não aguentar, usar um segundo projeto Supabase só para testes
+- [x] ~~Docker Desktop para o Supabase local~~: decidido não instalar. Sem Supabase local; o desenvolvimento usa direto o projeto `desafios-casal` na nuvem
 - [x] Este doc exportado em Markdown como `SPEC.md` numa pasta nova, mais o `CLAUDE.md`
 
 Segurança: só a chave pública (publishable/anon) do Supabase vai para o front. A chave `service_role` e a senha do banco nunca entram no código nem no GitHub; ficam em `.env.local`, que vai no `.gitignore`.
@@ -285,9 +288,9 @@ Oito etapas, uma por sessão do Claude Code, cada uma só termina quando o crit�
 
 Como usar: exporte este doc em Markdown, salve como `SPEC.md` na raiz do repositório e crie um `CLAUDE.md` com a linha “Leia SPEC.md. Implemente só a etapa pedida e pare no critério de pronto.” Peça uma etapa por vez: “Implemente a etapa 3 do SPEC.md”.
 
-1. Base do projeto: Vite + React + TypeScript + Tailwind, Supabase CLI com banco local, repositório no GitHub ligado à Vercel.
+1. Base do projeto: Vite + React + TypeScript + Tailwind, Supabase CLI (sem banco local), repositório no GitHub ligado à Vercel.
    - Pronto quando: a página vazia roda local e abre num link de preview da Vercel.
-2. Banco: migrations com o schema, RLS, funções e a view; seed com dois usuários de teste.
+2. Banco: `supabase link` com o projeto `desafios-casal` na nuvem e `supabase db push` das migrations com o schema, RLS, funções e a view; seed com dois usuários de teste. Não há banco local: os testes SQL rodam no projeto da nuvem, cada um dentro de uma transação com `rollback`, para não deixar dados de teste no banco real.
    - Pronto quando: testes SQL provam que um usuário não lê outro casal, não aprova a própria atividade e não contesta depois de 24 h.
 3. Login e casal: link por e-mail, criar casal, entrar por código.
    - Pronto quando: dois e-mails formam um casal e um terceiro é recusado.
